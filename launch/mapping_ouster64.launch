@@ -1,0 +1,29 @@
+<launch>
+    <!-- Launch file for ouster OS2-64 LiDAR -->
+
+    <arg name="rviz" default="true" />
+
+    <rosparam command="load" file="$(find lio_gvm)/config/ouster64.yaml" />
+
+    <param name="feature_extract_enable" type="bool" value="0"/>
+    <param name="state_topic" type="string" value="/sync"/>
+    <param name="point_filter_num" type="int" value="4"/>
+    <param name="max_iteration" type="int" value="5" />
+    <param name="filter_size_surf" type="double" value="0.5" />
+    <param name="filter_size_map" type="double" value="0.5" />
+    <param name="cube_side_length" type="double" value="1000" />
+    <param name="runtime_pos_log_enable" type="bool" value="0" />
+
+    <node pkg="lio_gvm" type="lio_gvm_mapping" name="lio_gvm_mapping" output="screen" />
+
+    <!--    <node pkg="lio_gvm" type="parallel_process" name="parallel_process" output="screen" />-->
+
+    <arg name="bag" default="" />
+    <node if="$(eval arg('bag') != '')" pkg="rosbag" type="play" name="bag_player" args="&quot;$(arg bag)&quot;" />
+
+    <group if="$(arg rviz)">
+        <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find lio_gvm)/rviz_cfg/loam_livox.rviz" />
+
+    </group>
+
+</launch>
